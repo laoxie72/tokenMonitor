@@ -1,0 +1,48 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Rust · 独立预览",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/target/debug/token-monitor.exe",
+      "args": [
+        "--preview"
+      ],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Rust: build desktop",
+      "sourceLanguages": [
+        "rust"
+      ],
+      "terminal": "console"
+    },
+    {
+      "name": "Rust · 跟随桌面窗口",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/target/debug/token-monitor.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Rust: build desktop",
+      "sourceLanguages": [
+        "rust"
+      ],
+      "terminal": "console"
+    },
+    {
+      "name": "Rust · 自测",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/target/debug/token-monitor.exe",
+      "args": [
+        "--self-test"
+      ],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Rust: build desktop",
+      "sourceLanguages": [
+        "rust"
+      ],
+      "terminal": "console"
+    }
+  ]
+}

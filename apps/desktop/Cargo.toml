@@ -1,0 +1,15 @@
+[package]
+name = "token-monitor"
+version = "0.3.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm",
+  "Win32_System_Threading", "Win32_System_LibraryLoader", "Win32_Security",
+  "Win32_UI_WindowsAndMessaging", "Win32_UI_Accessibility", "Win32_UI_Shell",
+  "Win32_UI_HiDpi", "Win32_System_Registry"
+] }

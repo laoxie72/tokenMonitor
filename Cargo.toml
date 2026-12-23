@@ -1,0 +1,9 @@
+[workspace]
+members = ["apps/desktop"]
+resolver = "3"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"

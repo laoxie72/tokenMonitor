@@ -57,4 +57,4 @@ code --install-extension ./token-monitor.vsix
 
 - [packages/core](packages/core) 负责发现会话、增量读取日志和计算指标。
 - [apps/vscode](apps/vscode) 提供状态栏、详情视图和会话选择。
-- `apps/desktop` 为后续桌面悬浮条预留，目前尚未实现。
+- [apps/desktop](apps/desktop) 提供 Rust 原生 Windows 桌面监控条，支持窗口跟随、点击展开和手动锁定会话。

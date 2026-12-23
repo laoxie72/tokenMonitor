@@ -34,7 +34,7 @@ code --install-extension ./token-monitor.vsix
 ```
 
 1. 在 VS Code 中打开项目并开始一次本地 Codex 对话。若升级后仍显示旧版，执行 `Developer: Reload Window`。
-2. 点击右下角的速率，在资源管理器的 **Codex Token Monitor** 面板中核对会话 ID 和工作目录。
+2. 点击右下角的指标，在状态栏上方的提示卡中查看本次数据快照。需要持续查看时，执行 **Token Monitor: 查看详情** 打开侧栏。
 3. 同时使用多个对话时，按 `Ctrl+Shift+P`，执行 **Token Monitor: 选择会话**，锁定想观察的对话。选择“自动匹配”可恢复自动跟踪。
 
 自动模式优先跟踪工作区内最近更新的会话。没有匹配项时，扩展会选择全局最近更新的会话，因此可能与当前前台对话不同。

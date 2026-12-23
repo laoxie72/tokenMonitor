@@ -3,7 +3,7 @@
   "publisher": "laoxie72",
   "displayName": "Codex Token Monitor",
   "description": "本地 Codex 会话用量、速率、缓存和上下文统计",
-  "version": "0.2.1",
+  "version": "0.2.3",
   "private": true,
   "repository": {
     "type": "git",

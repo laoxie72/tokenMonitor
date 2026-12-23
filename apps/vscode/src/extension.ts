@@ -28,7 +28,10 @@ async function directory(path: string): Promise<string> {
 export function activate(ctx: v.ExtensionContext) {
   const bar = v.window.createStatusBarItem('tokenMonitor', v.StatusBarAlignment.Right, 100)
   bar.name = 'Codex Token Monitor'
-  bar.command = 'tokenMonitor.details'
+  const hint = '点击查看 Token 用量详情'
+  bar.command = 'tokenMonitor.showCard'
+  bar.tooltip = hint
+  let resetHint: NodeJS.Timeout | undefined
   const changed = new v.EventEmitter<void>()
   let rows: v.TreeItem[] = []
   const tree = v.window.createTreeView('tokenMonitor.stats', { treeDataProvider: {
@@ -54,7 +57,6 @@ export function activate(ctx: v.ExtensionContext) {
     pick.iconPath = new v.ThemeIcon('list-selection')
     rows = [pick, ...data]
     bar.text = '$(pulse) ' + text
-    bar.tooltip = rows.map(r => r.tooltip).join('\n') + '\n点击查看详情'
     bar.backgroundColor = level >= .7 ? new v.ThemeColor(level >= .9 ?
       'statusBarItem.errorBackground' : 'statusBarItem.warningBackground') : undefined
     bar.show()
@@ -133,6 +135,16 @@ export function activate(ctx: v.ExtensionContext) {
     return queue
   }
   ctx.subscriptions.push(tree, bar, changed, { dispose() { stopped = true; clearTimeout(timer) } },
+    { dispose() { clearTimeout(resetHint) } },
+    v.commands.registerCommand('tokenMonitor.showCard', async () => {
+      clearTimeout(resetHint)
+      bar.tooltip = rows.map(row => row.tooltip).join('\n') || '等待用量记录'
+      // Let the extension host publish the tooltip before asking VS Code to show it.
+      await new Promise(resolve => setTimeout(resolve, 20))
+      if (stopped) return
+      resetHint = setTimeout(() => { bar.tooltip = hint }, 10000)
+      await v.commands.executeCommand('workbench.action.showHover')
+    }),
     v.commands.registerCommand('tokenMonitor.details', () => v.commands.executeCommand('tokenMonitor.stats.focus')),
     v.commands.registerCommand('tokenMonitor.refresh', () => tick(true)),
     v.commands.registerCommand('tokenMonitor.select', async () => {
@@ -150,5 +162,8 @@ export function activate(ctx: v.ExtensionContext) {
     v.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('tokenMonitor')) void tick() }),
     v.workspace.onDidChangeWorkspaceFolders(() => tick(true)))
   void tick()
-  return { snapshot: () => ({ text: bar.text, tooltip: bar.tooltip, visible: tree.visible }) }
+  return { snapshot: () => ({
+    text: bar.text, tooltip: bar.tooltip, command: bar.command, visible: tree.visible,
+    details: rows.map(item => item.description)
+  }) }
 }

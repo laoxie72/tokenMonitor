@@ -61,3 +61,22 @@ test('uses elapsed time between distinct records, not the poll interval', () => 
   add(450, 3500)
   assert.equal(m.snapshot(3500).tokensPerSecond, null)
 })
+
+test('TTFT reflects only the latest completed turn and accepts zero', () => {
+  const m = new Metrics()
+  m.ingest(record(100))
+  const send = (type, ms) => m.ingest(JSON.stringify({
+    type: 'event_msg', payload: {type, time_to_first_token_ms: ms}
+  }))
+  assert.equal(m.snapshot().lastTtftMs, null)
+  send('task_complete', 4291)
+  send('task_started')
+  m.ingest(record(130))
+  assert.equal(m.snapshot().lastTtftMs, 4291)
+  for (const invalid of [undefined, -1, '123', null]) {
+    send('task_complete', 0)
+    assert.equal(m.snapshot().lastTtftMs, 0)
+    send('task_complete', invalid)
+    assert.equal(m.snapshot().lastTtftMs, null)
+  }
+})

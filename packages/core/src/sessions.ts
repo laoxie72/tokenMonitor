@@ -33,7 +33,7 @@ export class SessionReader {
         for (const line of lines) {
           this.offset += Buffer.byteLength(line) + 1
           if (line.includes('token_count') || line.includes('token_usage_record') ||
-              line.includes('compacted')) this.metrics.ingest(line)
+              line.includes('task_complete') || line.includes('compacted')) this.metrics.ingest(line)
         }
       }
     }

@@ -3,7 +3,7 @@
   "publisher": "laoxie72",
   "displayName": "Codex Token Monitor",
   "description": "本地 Codex 会话用量、速率、缓存和上下文统计",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "repository": {
     "type": "git",
@@ -88,6 +88,7 @@
             "type": "string",
             "enum": [
               "rate",
+              "ttft",
               "total",
               "cache",
               "context"
@@ -95,6 +96,7 @@
           },
           "default": [
             "rate",
+            "ttft",
             "total",
             "cache",
             "context"

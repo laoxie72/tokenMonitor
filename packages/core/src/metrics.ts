@@ -15,6 +15,7 @@ export class Metrics {
   private current?: Usage
   private windowSize?: number
   private context?: number
+  private lastTtftMs: number | null = null
   private updated?: number
   private interval?: { seconds: number, total: number, output: number }
 
@@ -22,6 +23,11 @@ export class Metrics {
     let event
     try { event = JSON.parse(line) } catch { return }
     const p = event?.payload
+    if (event?.type === 'event_msg' && p?.type === 'task_complete') {
+      const ms = p.time_to_first_token_ms
+      this.lastTtftMs = Number.isFinite(ms) && ms >= 0 ? ms : null
+      return
+    }
     if (event?.type === 'compacted' || (event?.type === 'event_msg' && p?.type === 'context_compacted')) {
       this.context = undefined
       return
@@ -56,6 +62,7 @@ export class Metrics {
     // A stale sample gives no evidence of the current speed.
     const rate = ageSeconds < 30 ? this.interval : undefined
     return {
+      lastTtftMs: this.lastTtftMs,
       totalTokens: u.total_tokens,
       inputTokens: u.input_tokens,
       outputTokens: u.output_tokens,

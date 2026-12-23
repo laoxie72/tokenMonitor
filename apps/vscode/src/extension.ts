@@ -96,8 +96,11 @@ export function activate(ctx: v.ExtensionContext) {
       mode !== 'total' && 'Out ' + fmt(s.outputPerSecond)
     ].filter(Boolean).join('  ')
     const age = s.intervalSeconds === null ? '' : ' · ' + s.ageSeconds + 's前'
+    const ms = s.lastTtftMs
+    const ttft = ms === null ? '—' : ms < 1000 ? ms + 'ms' : (ms / 1000).toFixed(2) + 's'
     const fields: Record<string,string> = {
       rate: speeds + ' t/s' + age,
+      ttft: 'TTFT ' + ttft,
       total: 'Σ ' + compact.format(s.totalTokens),
       cache: 'Cache ' + pct(s.cacheRatio),
       context: 'Ctx ' + pct(s.estimatedContextRatio)
@@ -106,6 +109,7 @@ export function activate(ctx: v.ExtensionContext) {
     render(text || 'Codex', [
       row('总消耗 / 秒（估算）', fmt(s.tokensPerSecond)),
       row('输出 / 秒（估算）', fmt(s.outputPerSecond)),
+      row('首 Token 时间（最近已完成回合）', ms === null ? '暂无记录' : ms + ' ms'),
       row('采样间隔', s.intervalSeconds === null ? '等待新记录' : s.intervalSeconds.toFixed(2) + ' 秒'),
       row('用量更新', s.ageSeconds + ' 秒前'),
       row('累计 Token', s.totalTokens.toLocaleString()), row('输入', s.inputTokens.toLocaleString()),

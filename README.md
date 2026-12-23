@@ -1,9 +1,9 @@
 # Codex Token Monitor
 
-在 VS Code 里使用 Codex 时，右下角状态栏可以同时显示当前会话的 Token 总消耗速率、模型输出速率、累计用量、缓存命中率和上下文占用。点击状态栏即可查看输入、输出、缓存明细和正在跟踪的会话。
+在 VS Code 里使用 Codex 时，右下角状态栏可以同时显示当前会话的 Token 总消耗速率、模型输出速率、首 Token 时间、累计用量、缓存命中率和上下文占用。点击状态栏即可查看输入、输出、缓存明细和正在跟踪的会话。
 
 ```text
-All 320.0  Out 24.0 t/s · 2s前  ·  Σ 128K  ·  Cache 92.0%  ·  Ctx 38.0%
+All 320.0  Out 24.0 t/s · 2s前  ·  TTFT 4.29s  ·  Σ 128K  ·  Cache 92.0%  ·  Ctx 38.0%
 ```
 
 扩展只读本机 Codex 会话日志，默认目录为 `~/.codex/sessions`。如果设置了 `CODEX_HOME`，则读取该目录下的 `sessions`。无需 API Key，扩展不会上传对话内容。
@@ -15,6 +15,7 @@ All 320.0  Out 24.0 t/s · 2s前  ·  Σ 128K  ·  Cache 92.0%  ·  Ctx 38.0%
 | All | 每秒输入与输出 Token 的合计，包含缓存输入 |
 | Out | 每秒输出 Token，已计入 All |
 | 2s前 | 距上一次用量增加的时间 |
+| TTFT | 最近已完成回合的首 Token 等待时间。Codex 在回合结束时写入 time_to_first_token_ms，缺少记录时显示 —。 |
 | Σ | 当前会话累计消耗的 Token 数 |
 | Cache | 累计缓存输入占累计输入的比例 |
 | Ctx | 最近一次请求用量占上下文窗口的比例估算 |
@@ -46,7 +47,7 @@ code --install-extension ./token-monitor.vsix
 {
   "tokenMonitor.refreshSeconds": 1,
   "tokenMonitor.rate": "both",
-  "tokenMonitor.fields": ["rate", "total", "cache", "context"]
+  "tokenMonitor.fields": ["rate", "ttft", "total", "cache", "context"]
 }
 ```
 

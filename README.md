@@ -58,7 +58,3 @@ code --install-extension ./token-monitor.vsix
 - [packages/core](packages/core) 负责发现会话、增量读取日志和计算指标。
 - [apps/vscode](apps/vscode) 提供状态栏、详情视图和会话选择。
 - `apps/desktop` 为后续桌面悬浮条预留，目前尚未实现。
-
-## 许可证
-
-本项目采用 [MIT License](LICENSE)。

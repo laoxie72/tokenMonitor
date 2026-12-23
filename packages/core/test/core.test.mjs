@@ -14,7 +14,7 @@ const record = (n, legacy = false) => JSON.stringify({
     : { thread_token_usage: usage(n), usage: usage(30) }
 })
 
-test('deduplicates formats and expires rolling rates', () => {
+test('deduplicates formats and expires stale rates', () => {
   const m = new Metrics()
   m.ingest(record(100))
   m.ingest(record(130))
@@ -26,7 +26,7 @@ test('deduplicates formats and expires rolling rates', () => {
   assert.equal(s.estimatedContextRatio, .15)
   assert.equal(s.tokensPerSecond, 1)
   assert.equal(s.outputPerSecond, .2)
-  assert.equal(m.snapshot(160000).tokensPerSecond, 0)
+  assert.equal(m.snapshot(160000).tokensPerSecond, null)
   m.ingest('{"type":"compacted"}')
   assert.equal(m.snapshot().estimatedContextRatio, null)
 })
@@ -43,4 +43,21 @@ test('discovers logs, waits for newlines and resets on truncation', async t => {
   assert.equal((await reader.poll()).totalTokens, 130)
   await writeFile(path, record(50) + '\n')
   assert.equal((await reader.poll()).totalTokens, 50)
+})
+
+test('uses elapsed time between distinct records, not the poll interval', () => {
+  const m = new Metrics()
+  const add = (n, time) => m.ingest(JSON.stringify({
+    ...JSON.parse(record(n)), timestamp: new Date(time).toISOString()
+  }))
+  add(100, 1000)
+  assert.equal(m.snapshot(1000).tokensPerSecond, null)
+  add(100, 2500)
+  add(400, 3500)
+  const s = m.snapshot(4500)
+  assert.equal(s.ageSeconds, 1)
+  assert.equal(s.tokensPerSecond, 120)
+  assert.equal(s.outputPerSecond, 24)
+  add(450, 3500)
+  assert.equal(m.snapshot(3500).tokensPerSecond, null)
 })

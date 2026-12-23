@@ -15,7 +15,8 @@ export class Metrics {
   private current?: Usage
   private windowSize?: number
   private context?: number
-  private samples: { time: number, total: number, output: number }[] = []
+  private updated?: number
+  private interval?: { seconds: number, total: number, output: number }
 
   ingest(line: string) {
     let event
@@ -39,23 +40,21 @@ export class Metrics {
     if (total.total_tokens === previous?.total_tokens) return
     this.context = valid(last) ? last.total_tokens : undefined
     this.current = total
-    if (previous) {
-      this.samples.push({ time, total: total.total_tokens - previous.total_tokens,
-        output: Math.max(0, total.output_tokens - previous.output_tokens) })
-      this.prune(time)
-    }
-  }
-
-  private prune(now: number) {
-    while (this.samples.length && this.samples[0].time <= now - 30000) this.samples.shift()
+    const seconds = this.updated === undefined ? 0 : (time - this.updated) / 1000
+    this.updated = time
+    this.interval = previous && seconds > 0 ? {
+      seconds,
+      total: (total.total_tokens - previous.total_tokens) / seconds,
+      output: Math.max(0, total.output_tokens - previous.output_tokens) / seconds
+    } : undefined
   }
 
   snapshot(now = Date.now()) {
     const u = this.current
-    if (!u) return null
-    this.prune(now)
-    const rate = (field: 'total' | 'output') =>
-      this.samples.reduce((sum, sample) => sum + sample[field], 0) / 30
+    if (!u || this.updated === undefined) return null
+    const ageSeconds = Math.max(0, Math.floor((now - this.updated) / 1000))
+    // A stale sample gives no evidence of the current speed.
+    const rate = ageSeconds < 30 ? this.interval : undefined
     return {
       totalTokens: u.total_tokens,
       inputTokens: u.input_tokens,
@@ -64,8 +63,10 @@ export class Metrics {
       cacheRatio: u.input_tokens ? u.cached_input_tokens / u.input_tokens : null,
       estimatedContextRatio: this.windowSize && this.context !== undefined
         ? this.context / this.windowSize : null,
-      tokensPerSecond: rate('total'),
-      outputPerSecond: rate('output')
+      ageSeconds,
+      intervalSeconds: rate?.seconds ?? null,
+      tokensPerSecond: rate?.total ?? null,
+      outputPerSecond: rate?.output ?? null
     }
   }
 }

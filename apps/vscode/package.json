@@ -3,7 +3,7 @@
   "publisher": "laoxie72",
   "displayName": "Codex Token Monitor",
   "description": "本地 Codex 会话用量、速率、缓存和上下文统计",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "repository": {
     "type": "git",
@@ -67,7 +67,7 @@
       "properties": {
         "tokenMonitor.refreshSeconds": {
           "type": "integer",
-          "default": 2,
+          "default": 1,
           "minimum": 1,
           "maximum": 60,
           "description": "刷新间隔（秒）"
@@ -75,11 +75,12 @@
         "tokenMonitor.rate": {
           "type": "string",
           "enum": [
+            "both",
             "total",
             "output"
           ],
-          "default": "total",
-          "description": "状态栏速率统计总消耗或仅输出"
+          "default": "both",
+          "description": "同时显示两种估算速率、仅总消耗或仅输出"
         },
         "tokenMonitor.fields": {
           "type": "array",
@@ -102,5 +103,6 @@
         }
       }
     }
-  }
+  },
+  "license": "MIT"
 }

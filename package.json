@@ -8,12 +8,13 @@
   "scripts": {
     "build": "tsc -p packages/core && tsc -p apps/vscode",
     "test": "tsc -p packages/core && tsc -p apps/vscode && node --test packages/core/test/core.test.mjs",
-    "vsix": "tsc -p apps/vscode && cd apps/vscode && vsce package --no-dependencies --allow-missing-repository --skip-license --out ../../token-monitor.vsix"
+    "vsix": "tsc -p apps/vscode && cd apps/vscode && vsce package --no-dependencies --allow-missing-repository --out ../../token-monitor.vsix"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
     "@types/vscode": "1.96.0",
     "@vscode/vsce": "3.6.2",
     "typescript": "~5.9.3"
-  }
+  },
+  "license": "MIT"
 }

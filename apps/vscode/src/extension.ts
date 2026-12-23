@@ -89,17 +89,25 @@ export function activate(ctx: v.ExtensionContext) {
     const meta = [row('会话', id(active.path)), row('目录', active.cwd || '未知'),
       row('来源', pinned ? '手动锁定' : match ? '工作区最近更新' : '全局最近更新')]
     if (!s) { render('Codex —', [...meta, row('状态','等待用量记录')]); return }
-    const output = config().get('rate') === 'output'
+    const mode = config().get<string>('rate', 'both')
+    const fmt = (n: number | null) => n === null ? '—' : n.toFixed(1)
+    const speeds = [
+      mode !== 'output' && 'All ' + fmt(s.tokensPerSecond),
+      mode !== 'total' && 'Out ' + fmt(s.outputPerSecond)
+    ].filter(Boolean).join('  ')
+    const age = s.intervalSeconds === null ? '' : ' · ' + s.ageSeconds + 's前'
     const fields: Record<string,string> = {
-      rate: (output ? 'Out ' : '') + (output ? s.outputPerSecond : s.tokensPerSecond).toFixed(1) + ' t/s',
+      rate: speeds + ' t/s' + age,
       total: 'Σ ' + compact.format(s.totalTokens),
       cache: 'Cache ' + pct(s.cacheRatio),
       context: 'Ctx ' + pct(s.estimatedContextRatio)
     }
     const text = config().get<string[]>('fields', Object.keys(fields)).map(k => fields[k]).filter(Boolean).join('  ·  ')
     render(text || 'Codex', [
-      row('总消耗 / 秒（30 秒均值）', s.tokensPerSecond.toFixed(1)),
-      row('输出 / 秒（30 秒均值）', s.outputPerSecond.toFixed(1)),
+      row('总消耗 / 秒（估算）', fmt(s.tokensPerSecond)),
+      row('输出 / 秒（估算）', fmt(s.outputPerSecond)),
+      row('采样间隔', s.intervalSeconds === null ? '等待新记录' : s.intervalSeconds.toFixed(2) + ' 秒'),
+      row('用量更新', s.ageSeconds + ' 秒前'),
       row('累计 Token', s.totalTokens.toLocaleString()), row('输入', s.inputTokens.toLocaleString()),
       row('输出', s.outputTokens.toLocaleString()), row('缓存输入', s.cachedTokens.toLocaleString()),
       row('缓存命中', pct(s.cacheRatio)), row('上下文估算', pct(s.estimatedContextRatio)), ...meta
@@ -116,7 +124,7 @@ export function activate(ctx: v.ExtensionContext) {
         nextScan = 0
         render('Codex —', [row('状态','无法读取会话，请检查本地 sessions 目录或重新选择')])
       }
-      if (!stopped) timer = setTimeout(() => tick(), Math.max(1, config().get<number>('refreshSeconds',2)) * 1000)
+      if (!stopped) timer = setTimeout(() => tick(), Math.max(1, config().get<number>('refreshSeconds',1)) * 1000)
     })
     return queue
   }

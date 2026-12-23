@@ -1,0 +1,71 @@
+type Usage = {
+  total_tokens: number
+  input_tokens: number
+  cached_input_tokens: number
+  output_tokens: number
+}
+
+function valid(u: any): u is Usage {
+  return u && [u.total_tokens, u.input_tokens, u.cached_input_tokens, u.output_tokens]
+    .every(n => Number.isSafeInteger(n) && n >= 0) && u.cached_input_tokens <= u.input_tokens
+}
+
+// One instance per session. Both formats report cumulative counters.
+export class Metrics {
+  private current?: Usage
+  private windowSize?: number
+  private context?: number
+  private samples: { time: number, total: number, output: number }[] = []
+
+  ingest(line: string) {
+    let event
+    try { event = JSON.parse(line) } catch { return }
+    const p = event?.payload
+    if (event?.type === 'compacted' || (event?.type === 'event_msg' && p?.type === 'context_compacted')) {
+      this.context = undefined
+      return
+    }
+    const legacy = event?.type === 'event_msg' && p?.type === 'token_count'
+    if (!legacy && event?.type !== 'token_usage_record') return
+    const info = legacy ? p.info : p
+    const total = legacy ? info?.total_token_usage : info?.thread_token_usage
+    const last = legacy ? info?.last_token_usage : info?.usage
+    const time = Date.parse(event.timestamp)
+    if (!valid(total) || !Number.isFinite(time)) return
+    const previous = this.current
+    if (previous && total.total_tokens < previous.total_tokens) return
+    const size = info.model_context_window
+    if (Number.isSafeInteger(size) && size > 0) this.windowSize = size
+    if (total.total_tokens === previous?.total_tokens) return
+    this.context = valid(last) ? last.total_tokens : undefined
+    this.current = total
+    if (previous) {
+      this.samples.push({ time, total: total.total_tokens - previous.total_tokens,
+        output: Math.max(0, total.output_tokens - previous.output_tokens) })
+      this.prune(time)
+    }
+  }
+
+  private prune(now: number) {
+    while (this.samples.length && this.samples[0].time <= now - 30000) this.samples.shift()
+  }
+
+  snapshot(now = Date.now()) {
+    const u = this.current
+    if (!u) return null
+    this.prune(now)
+    const rate = (field: 'total' | 'output') =>
+      this.samples.reduce((sum, sample) => sum + sample[field], 0) / 30
+    return {
+      totalTokens: u.total_tokens,
+      inputTokens: u.input_tokens,
+      outputTokens: u.output_tokens,
+      cachedTokens: u.cached_input_tokens,
+      cacheRatio: u.input_tokens ? u.cached_input_tokens / u.input_tokens : null,
+      estimatedContextRatio: this.windowSize && this.context !== undefined
+        ? this.context / this.windowSize : null,
+      tokensPerSecond: rate('total'),
+      outputPerSecond: rate('output')
+    }
+  }
+}

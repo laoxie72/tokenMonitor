@@ -1,0 +1,6 @@
+src/**
+test/**
+tsconfig.json
+.gitkeep
+node_modules/**
+**/*.vsix

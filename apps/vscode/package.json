@@ -1,0 +1,106 @@
+{
+  "name": "token-monitor",
+  "publisher": "laoxie72",
+  "displayName": "Codex Token Monitor",
+  "description": "本地 Codex 会话用量、速率、缓存和上下文统计",
+  "version": "0.1.0",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/laoxie72/tokenMonitor.git"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./dist/apps/vscode/src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "tokenMonitor.details",
+        "title": "查看详情",
+        "category": "Token Monitor",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "tokenMonitor.select",
+        "title": "选择会话",
+        "category": "Token Monitor",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "tokenMonitor.refresh",
+        "title": "刷新",
+        "category": "Token Monitor",
+        "icon": "$(refresh)"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "tokenMonitor.stats",
+          "name": "Codex Token Monitor"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "tokenMonitor.select",
+          "when": "view == tokenMonitor.stats",
+          "group": "navigation"
+        },
+        {
+          "command": "tokenMonitor.refresh",
+          "when": "view == tokenMonitor.stats",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Token Monitor",
+      "properties": {
+        "tokenMonitor.refreshSeconds": {
+          "type": "integer",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 60,
+          "description": "刷新间隔（秒）"
+        },
+        "tokenMonitor.rate": {
+          "type": "string",
+          "enum": [
+            "total",
+            "output"
+          ],
+          "default": "total",
+          "description": "状态栏速率统计总消耗或仅输出"
+        },
+        "tokenMonitor.fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "rate",
+              "total",
+              "cache",
+              "context"
+            ]
+          },
+          "default": [
+            "rate",
+            "total",
+            "cache",
+            "context"
+          ],
+          "description": "要显示的状态栏指标及顺序"
+        }
+      }
+    }
+  }
+}

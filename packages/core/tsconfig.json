@@ -3,6 +3,7 @@
     "module": "NodeNext",
     "target": "ES2022",
     "strict": true,
+    "types": ["node"],
     "declaration": true,
     "noEmitOnError": true,
     "rootDir": "src",

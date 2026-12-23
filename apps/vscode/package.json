@@ -15,6 +15,7 @@
   "extensionKind": [
     "ui"
   ],
+  "type": "module",
   "main": "./dist/apps/vscode/src/extension.js",
   "activationEvents": [
     "onStartupFinished"
